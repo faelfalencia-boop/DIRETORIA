@@ -1,0 +1,7 @@
+services:
+  - type: worker
+    name: diretoria
+    runtime: node
+    buildCommand: npm install
+    startCommand: node index.js
+    plan: free
