@@ -1,5 +1,5 @@
 
-require('dotenv').config();
+
 
 const {
   Client,
@@ -25,6 +25,7 @@ const client = new Client({
 
 const TOKEN = process.env.DISCORD_TOKEN;
 const CLIENT_ID = process.env.CLIENT_ID;
+const LOGO_URL = process.env.LOGO_URL;
 
 const DATA_FILE = './data.json';
 
@@ -55,26 +56,32 @@ function salvarDados() {
 }
 
 function criarEmbed() {
+  const participantes = painel.participantes.length
+    ? painel.participantes.map((p, i) =>
+        `### ${String(i + 1).padStart(2, '0')}  🦊 ${p.nome}`
+      ).join('\n')
+    : '_Ninguém entrou na lista ainda._';
+
   const embed = new EmbedBuilder()
     .setColor('#123B70')
     .setTitle('⚽ DIRETORIA | TFC')
     .setDescription(
-      `**${painel.titulo}**\n\n` +
-      `📅 **Data:** ${painel.data}\n` +
-      `🕒 **Horário:** ${painel.horario}\n` +
-      `👥 **Vagas:** ${painel.participantes.length}/${painel.vagas}\n\n` +
-      `━━━━━━━━━━━━━━━━━━\n` +
-      `**PARTICIPANTES**\n\n` +
-      (painel.participantes.length
-        ? painel.participantes.map((p, i) =>
-            `**${i + 1}.** ${p.nome}`
-          ).join('\n')
-        : '_Ninguém entrou na lista ainda._') +
-      `\n\n━━━━━━━━━━━━━━━━━━\n` +
+      `## ${painel.titulo}\n\n` +
+      `📅 **DATA:** ${painel.data}\n` +
+      `🕒 **HORÁRIO:** ${painel.horario}\n` +
+      `👥 **VAGAS:** ${painel.participantes.length}/${painel.vagas}\n\n` +
+      `━━━━━━━━━━━━━━━━━━\n\n` +
+      `## 🦊 PARTICIPANTES\n\n` +
+      `${participantes}\n\n` +
+      `━━━━━━━━━━━━━━━━━━\n\n` +
       `📢 **AVISO:** ${painel.aviso}`
     )
     .setFooter({ text: 'DIRETORIA • Organização TFC' })
     .setTimestamp();
+
+  if (LOGO_URL) {
+    embed.setThumbnail(LOGO_URL);
+  }
 
   return embed;
 }
@@ -288,5 +295,4 @@ if (!TOKEN) {
 }
 
 client.login(TOKEN);
-
 
